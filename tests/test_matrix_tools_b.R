@@ -138,3 +138,101 @@ run_all_tests <- function() {
 }
 
 run_all_tests()
+
+# ================================================================
+# QR Algorithm (Unshifted)
+# Computes eigenvalues via repeated QR factorizations
+# ================================================================
+
+qr_algorithm <- function(A, max_iter = 1000, tol = 1e-10,
+                         return_sequence = FALSE, verbose = FALSE) {
+  
+  if (!is.matrix(A)) stop("A must be a matrix.")
+  n <- nrow(A)
+  Ak <- A
+  seq_list <- list()
+  
+  for (k in 1:max_iter) {
+    
+    # QR decomposition
+    qrA <- qr(Ak)
+    Q <- qr.Q(qrA)
+    R <- qr.R(qrA)
+    
+    # Update step
+    Ak <- R %*% Q
+    
+    if (return_sequence) seq_list[[k]] <- Ak
+    
+    # Convergence check (off-diagonal norm)
+    off_diag <- Ak - diag(diag(Ak))
+    if (sqrt(sum(off_diag^2)) < tol) {
+      if (verbose) cat("Converged in", k, "iterations.\n")
+      return(list(
+        eigenvalues = diag(Ak),
+        iterations  = k,
+        sequence    = seq_list,
+        final_A     = Ak
+      ))
+    }
+  }
+  
+  if (verbose) cat("Did not converge.\n")
+  return(list(
+    eigenvalues = diag(Ak),
+    iterations  = max_iter,
+    sequence    = seq_list,
+    final_A     = Ak
+  ))
+}
+
+# ================================================================
+# QR Algorithm with Simple Shifts
+# Faster and more stable convergence
+# ================================================================
+
+qr_algorithm_shifted <- function(A, max_iter = 1000, tol = 1e-10,
+                                 return_sequence = FALSE, verbose = FALSE) {
+  
+  if (!is.matrix(A)) stop("A must be a matrix.")
+  n <- nrow(A)
+  Ak <- A
+  seq_list <- list()
+  
+  for (k in 1:max_iter) {
+    
+    # Shift: last diagonal entry
+    mu <- Ak[n, n]
+    
+    # Shifted QR
+    qrA <- qr(Ak - mu * diag(n))
+    Q <- qr.Q(qrA)
+    R <- qr.R(qrA)
+    
+    Ak <- R %*% Q + mu * diag(n)
+    
+    if (return_sequence) seq_list[[k]] <- Ak
+    
+    # Convergence check
+    off_diag <- Ak - diag(diag(Ak))
+    if (sqrt(sum(off_diag^2)) < tol) {
+      if (verbose) cat("Converged in", k, "iterations.\n")
+      return(list(
+        eigenvalues = diag(Ak),
+        iterations  = k,
+        sequence    = seq_list,
+        final_A     = Ak
+      ))
+    }
+  }
+  
+  if (verbose) cat("Did not converge.\n")
+  return(list(
+    eigenvalues = diag(Ak),
+    iterations  = max_iter,
+    sequence    = seq_list,
+    final_A     = Ak
+  ))
+}
+
+

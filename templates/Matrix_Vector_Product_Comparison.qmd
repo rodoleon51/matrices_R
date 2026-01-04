@@ -1,0 +1,80 @@
+---
+title: "Matrix & Vector Product Comparison Template"
+format: pdf
+editor: visual
+---
+
+```{r}
+knitr::opts_knit$set(root.dir = "C:/Users/rodol/OneDrive/Documents/Schaums-mastery/matrices_R", echo = TRUE, warning = FALSE, message = TRUE)
+```
+
+```{r}
+library(pander)
+```
+
+```{r}
+panderOptions('table.split.table', Inf)   # Avoid splitting tables across pages
+panderOptions('table.style', 'multiline') # Enable multiline cell text wrapping
+panderOptions('table.alignment.default', 'center') # Align text to the center
+panderOptions('table.alignment.rownames', 'left') # Align row names (first column) to the left
+panderOptions('table.emphasize.rownames', FALSE)  # Remove the ** from row names
+panderOptions("digits", 3)
+```
+
+
+```{r}
+# Example matrices
+A <- matrix(c(1, 2, 
+              3, 4), nrow = 2, byrow = TRUE)
+
+B <- matrix(c(5, 6, 
+              7, 8), nrow = 2, byrow = TRUE)
+```
+
+You can add options to executable code like this
+
+```{r}
+# 1. Standard matrix multiplication
+cat("Matrix multiplication (A %*% B):\n")
+pander(A %*% B)
+```
+
+```{r}
+# 2. Crossprod (A^T B)
+cat("\nCrossprod (crossprod(A, B) = t(A) %*% B):\n")
+pander(crossprod(A, B))
+```
+
+```{r}
+# 3. Transpose identity check
+cat("\nCheck transpose identity: t(A %*% B) vs t(B) %*% t(A):\n")
+pander(t(A %*% B))
+pander(t(B) %*% t(A))
+```
+
+```{r}
+# 4. True 3D vector cross product
+library(pracma)
+x <- c(1, 2, 3)
+y <- c(4, 5, 6)
+cat("\nTrue 3D vector cross product (cross(x, y)):\n")
+pander(cross(x, y))
+```
+
+```{r}
+# 5. Orthogonality check (dot product should be 0)
+cat("\nDot products with result (should be 0 if orthogonal):\n")
+pander(cross(x, y) %*% x)
+pander(cross(x, y) %*% y)
+```
+
+
+```{r}
+# 6. Hadamard product (element-wise multiplication)
+cat("\nHadamard product (A * B):\n")
+pander(A * B)
+
+```
+
+
+

@@ -10,7 +10,7 @@ format:
 # Matrix Notebook
 This notebook contains matrices for exercises drawn from **Schaum's Matrix Operations** (and other Schaum volumes).
 
-All computations use the functions defined in: functions/matrix_tools.R and functions/matrix_tools_b.R contain the necessary functions for this chapter.
+All computations use the functions defined in: tools/matrix_tools.R and tools/matrix_tools_b.R contain the necessary functions for this chapter.
 
 | Goal                   | Function                 | Typical Call                     |
 | ---------------------- | ------------------------ | -------------------------------- |
@@ -25,12 +25,12 @@ All computations use the functions defined in: functions/matrix_tools.R and func
 
 
 ```{r}
-knitr::opts_knit$set(root.dir = "C:/Users/rodol/OneDrive/Documents/Schaums-mastery/matrices_R", echo = TRUE, warning = FALSE, message = TRUE)
+knitr::opts_knit$set(root.dir = "C:/Users/rodol/Documents/computational-math-system/_02_matrices", echo = TRUE, warning = FALSE, message = TRUE)
 ```
 
 ```{r}
-source("functions/matrix_tools.R")
-source("functions/matrix_tools_b.R")
+source("C:/Users/rodol/Documents/computational-math-system/_02_matrices/tools/matrix_tools.R")
+source("C:/Users/rodol/Documents/computational-math-system/_02_matrices/tools/matrix_tools_b.R")
 library(pander)
 ```
 

@@ -8,7 +8,7 @@ format:
 ---
 
 ```{r}
-knitr::opts_knit$set(root.dir = "C:/Users/rodol/OneDrive/Documents/Schaums-mastery/matrices_R", echo = TRUE, warning = FALSE, message = TRUE)
+knitr::opts_knit$set(root.dir = "C:/Users/rodol/Documents/computational-math-system/_02_matrices", echo = TRUE, warning = FALSE, message = TRUE)
 ```
 
 ```{r}
@@ -16,8 +16,8 @@ library(pander)
 ```
 
 ```{r}       
-source("functions/matrix_tools.R")     # LU functions
-source("functions/matrix_tools_b.R")   # rounding + pander_clean
+source("C:/Users/rodol/Documents/computational-math-system/_02_matrices/tools/matrix_tools.R")     # LU functions
+source("C:/Users/rodol/Documents/computational-math-system/_02_matrices/tools/matrix_tools_b.R")   # rounding + pander_clean
 ```
 
 
@@ -28,6 +28,7 @@ panderOptions('table.alignment.default', 'center') # Align text to the center
 panderOptions('table.alignment.rownames', 'left') # Align row names (first column) to the left
 panderOptions('table.emphasize.rownames', FALSE)  # Remove the ** from row names
 panderOptions("round", 6)
+panderOptions("digits", 6)
 ```
 
 ## 1. Problem statement
@@ -47,11 +48,11 @@ panderOptions("round", 6)
 #              1,3,-1,0),
 #             nrow = 4, byrow = TRUE)
 ## 4.4b
-A <- matrix(c(-1,0,0,0,
-              2,-2,0,0,
-              3,1,-2,0,
-              1,-1,3,3),
-            nrow = 4, byrow = TRUE)
+# A <- matrix(c(-1,0,0,0,
+#               2,-2,0,0,
+#               3,1,-2,0,
+#               1,-1,3,3),
+#             nrow = 4, byrow = TRUE)
 ## 4.5
 # A <- matrix(c(5,3,
 #               2,1),

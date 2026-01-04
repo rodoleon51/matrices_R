@@ -9,7 +9,7 @@ editor_options:
 ---
 
 ```{r}
-knitr::opts_knit$set(root.dir = "C:/Users/rodol/OneDrive/Documents/Schaums-mastery/matrices_R", echo = TRUE, warning = FALSE, message = TRUE)
+knitr::opts_knit$set(root.dir = "C:/Users/rodol/Documents/computational-math-system/_02_matrices", echo = TRUE, warning = FALSE, message = TRUE)
 options(stringsAsFactors = FALSE)
 ```
 
@@ -34,8 +34,8 @@ panderOptions('table.emphasize.rownames', FALSE)  # Remove the ** from row names
 ```
 
 ```{r}
-source("functions/lu_pivot.R")
-source("functions/lu_pivot_fr.R")
+source("C:/Users/rodol/Documents/computational-math-system/_02_matrices/tools/lu_pivot.R")
+source("C:/Users/rodol/Documents/computational-math-system/_02_matrices/tools/lu_pivot_fr.R")
 ```
 
 

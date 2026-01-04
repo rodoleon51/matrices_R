@@ -1,0 +1,222 @@
+---
+title: "Eigenvalues and Eigenvectors – Template"
+author: "Rodolfo León"
+date: "`r Sys.Date()`"
+format:
+  html:
+    toc: true
+    code-fold: true
+  pdf: default
+editor: source
+---
+
+
+```{r setup, include=FALSE}
+knitr::opts_knit$set(root.dir = "C:/Users/rodol/Documents/Schaums-mastery/matrices_R", echo = TRUE, warning = FALSE, message = TRUE)
+```
+
+```{r}
+library(MASS)    # for fractions()
+library(pander)  # for pretty-printing tables
+```
+
+```{r}
+source("functions/matrix_tools.R")     # LU functions
+source("functions/matrix_tools_b.R")   # rounding + pander_clean
+source("functions/eigen_tools.R")      # Eigenvalue functions
+```
+
+
+```{r}
+panderOptions('table.split.table', Inf)   # Avoid splitting tables across pages
+panderOptions('table.style', 'multiline') # Enable multiline cell text wrapping
+panderOptions('table.alignment.default', 'center') # Align text to the center
+panderOptions('table.alignment.rownames', 'left') # Align row names (first column) to the left
+panderOptions('table.emphasize.rownames', FALSE)  # Remove the ** from row names
+panderOptions("keep.trailing.zeros", TRUE)
+panderOptions("table.style", "multiline")
+## table.style options: 'multiline', 'grid', 'simple' or 'rmarkdown'
+panderOptions("round", 6)
+panderOptions("digits", 6)
+```
+
+```{r}
+## Helper functions for clean printing ----
+
+round_mat <- function(M, digits = 6) {
+  if (!is.matrix(M)) M <- as.matrix(M)
+  apply(M, c(1, 2), function(x) {
+    if (is.na(x)) return(NA_real_)
+    if (abs(x) < 10^(-digits)) return(0)
+    round(x, digits = digits)
+  })
+}
+
+frac_mat <- function(M) {
+  if (!is.matrix(M)) M <- as.matrix(M)
+  apply(M, c(1, 2), function(x) as.character(fractions(x)))
+}
+
+print_matrix_clean <- function(M, digits = 6,
+                               as_fractions = FALSE,
+                               caption = NULL) {
+  M_use <- if (as_fractions) frac_mat(M) else round_mat(M, digits)
+  pander(M_use, caption = caption)
+}
+```
+
+1. Problem statement
+```{r}
+
+```
+
+2. Define the matrix (or matrices)
+```{r define-matrix, echo=TRUE}
+A <- matrix(c(5,2,2,
+              3,6,3,
+              6,6,9)
+            , nrow = 3, byrow = TRUE)
+
+print_matrix_clean(A, caption = "Matrix A")
+```
+
+3. Basic checks on A
+```{r basic-checks, echo =TRUE}
+nA  <- dim(A)
+detA <- det(A)
+is_sym <- isSymmetric(A)
+
+cat("Size of A:", nA[1], "x", nA[2], "\n")
+cat("det(A)    :", detA, "\n")
+cat("Symmetric?:", is_sym, "\n")
+
+## Optional: rank(A) using QR
+
+rankA <- qr(A)$rank
+cat("rank(A)   :", rankA, "\n")
+
+```
+
+7. Special checks for symmetric matrices
+```{r symmetric-checks, echo=TRUE}} 
+if (isSymmetric(A)) {
+cat("A is symmetric – checking orthonormality of eigenvectors.\n\n")
+
+# Orthonormality check: V^T V should be ~ I
+
+VtV <- t(V) %*% V
+cat("V^T V (should be close to identity):\n")
+print_matrix_clean(VtV, digits = 6, caption = "V^T V")
+
+# Reconstruct via spectral decomposition A = V D V^T
+
+A_spec <- V %*% D %*% t(V)
+cat("\nSpectral reconstruction A_spec = V D V^T:\n")
+print_matrix_clean(A_spec, caption = "Spectral reconstruction of A")
+
+cat("\nDifference A - A_spec:\n")
+print_matrix_clean(A - A_spec, digits = 8)
+} else {
+cat("A is not symmetric – skipping spectral decomposition checks.\n")
+}
+
+```
+
+```{r}
+# ================================================================
+# Eigenvalue Analysis (Using eigen_tools.R)
+# ================================================================
+
+source("functions/eigen_tools.R")
+
+# --- Step 1: Compute eigenvalues/vectors ---
+eigA <- compute_eigen(A)
+
+cat("Eigenvalues:\n")
+print(round(eigA$values, 6))
+
+cat("\nEigenvectors (normalized):\n")
+print_matrix_clean(eigA$vectors, caption = "Eigenvectors V")
+
+# --- Step 2: Verify eigenpairs A v = λ v ---
+verify_eigenpairs(A, eigA, digits = 6)
+
+# --- Step 3: Diagonalization (general matrix) ---
+diagA <- diagonalize_matrix(A, eigA)
+
+cat("\nMatrix P (eigenvectors):\n")
+print_matrix_clean(diagA$P, caption = "Matrix P")
+
+cat("\nDiagonal matrix D:\n")
+print_matrix_clean(diagA$D, caption = "Diagonal matrix D")
+
+cat("\nP inverse:\n")
+print_matrix_clean(diagA$Pinv, caption = "P inverse")
+
+cat("\nReconstructed A = P D P^{-1}:\n")
+print_matrix_clean(diagA$A_rec,
+                   caption = "Reconstructed A (should match original)")
+
+cat("\nDifference A - reconstructed:\n")
+print_matrix_clean(A - diagA$A_rec, digits = 8)
+
+```
+
+```{r}
+# ================================================================
+# Fractions-First Eigenvalue Analysis
+# Requires: MASS::fractions()
+# ================================================================
+
+source("functions/eigen_tools.R")
+
+# --- Step 1: compute eigenvalues/eigenvectors ---
+eigA <- compute_eigen(A, normalize = FALSE)
+
+cat("\nEigenvalues (fractions):\n")
+print(fractions(eigA$values))
+
+cat("\nEigenvectors (fractions):\n")
+print_matrix_clean(eigA$vectors,
+                   as_fractions = TRUE,
+                   caption = "Eigenvectors (exact fractions)")
+
+# --- Step 2: Integer-normalized eigenvectors ---
+V_int <- normalize_eigenvectors_int(eigA$vectors)
+
+cat("\nEigenvectors scaled to integer-friendly form:\n")
+print_matrix_clean(V_int,
+                   as_fractions = TRUE,
+                   caption = "Eigenvectors (integer-normalized)")
+
+# --- Step 3: diagonalization with exact-looking output ---
+diagA <- diagonalize_matrix(A, eigA)
+
+cat("\nDiagonal matrix D (fractions):\n")
+print_matrix_clean(diagA$D, as_fractions = TRUE)
+
+cat("\nReconstructed A (fractions):\n")
+print_matrix_clean(diagA$A_rec, as_fractions = TRUE)
+
+```
+
+```{r}
+plot_eigenvalues_real(A)
+```
+
+
+```{r}
+plot_eigenvalues_complex(A)
+```
+
+
+```{r}
+qrshift <- qr_algorithm_shifted(A, return_sequence = TRUE)
+plot_qr_convergence(qrshift)
+```
+
+
+```{r}
+plot_eigenvalue_multiplicity(A)
+```
+

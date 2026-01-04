@@ -20,14 +20,14 @@ It serves as an **organized workbook** you can use for:
 - Other linear algebra routines
 
 All computations use the functions defined in:
-functions/matrix_tools.R
+tools/matrix_tools.R
 
 ```{r}
-knitr::opts_knit$set(root.dir = "C:/Users/rodol/OneDrive/Documents/Schaums-mastery/matrices_R", echo = TRUE, warning = FALSE, message = TRUE)
+knitr::opts_knit$set(root.dir = "C:/Users/rodol/Documents/computational-math-system/_02_matrices", echo = TRUE, warning = FALSE, message = TRUE)
 ```
 
 ```{r}
-source("functions/matrix_tools.R")
+source("C:/Users/rodol/Documents/computational-math-system/_02_matrices/tools/matrix_tools.R")
 library(pander)
 panderOptions("digits", 6)
 ```
